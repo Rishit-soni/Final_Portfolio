@@ -168,6 +168,9 @@
   [data-theme="dark"] .btn.primary { color: #0C0F15; }
   .btn.ghost { border-color: var(--line); color: var(--ink); background: var(--surface); }
   .btn.ghost:hover { border-color: var(--accent); }
+  .btn.wa { background: #25D366; color: #062A14; }
+  .btn.wa:hover { background: #1EBE5A; }
+  .btn svg { width: 18px; height: 18px; flex: none; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
   .chip {
     font-size: 14px; line-height: 1; padding: 8px 11px; border-radius: 999px;
@@ -347,6 +350,7 @@
   .info { padding: 28px; }
   .info h3 { font: 700 20px/1.3 var(--body); margin: 0 0 16px; }
   .info ul { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 12px; }
+  .info-actions { display: flex; flex-wrap: wrap; gap: 12px; }
   .info li { display: grid; grid-template-columns: 92px 1fr; gap: 12px; }
   .info li span { color: var(--muted); }
   .info li a { word-break: break-word; }
@@ -364,9 +368,23 @@
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; justify-content: space-between; }
   .count { font-size: 13px; color: var(--muted); }
-  .status { min-height: 1.5em; margin: 14px 0 0; font-weight: 500; }
-  .status.ok { color: var(--good); }
-  .status.err { color: var(--bad); }
+  .field-error { margin: 6px 0 0; color: var(--bad); font-size: 14px; font-weight: 500; }
+  .field-error[hidden] { display: none; }
+  /* Result banner: sits right above the Send button and is scrolled into view after every send */
+  .status {
+    display: flex; gap: 10px; align-items: flex-start;
+    margin: 0 0 18px; padding: 14px 16px; border-radius: var(--radius-sm);
+    font-weight: 500; border: 1.5px solid transparent;
+  }
+  .status:empty { display: none; }
+  .status::before { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font: 700 13px/1 var(--body); }
+  .status.ok { background: var(--back-soft); color: var(--good); border-color: color-mix(in srgb, var(--good) 35%, transparent); }
+  .status.ok::before { content: "\2713"; background: var(--good); color: var(--surface); }
+  .status.err { background: color-mix(in srgb, var(--bad) 10%, var(--surface)); color: var(--bad); border-color: color-mix(in srgb, var(--bad) 35%, transparent); }
+  .status.err::before { content: "!"; background: var(--bad); color: var(--surface); }
+  .status.info { background: var(--accent-soft); color: var(--accent); }
+  .status:focus { outline: none; }
+  .btn[disabled] { opacity: .7; cursor: progress; transform: none; }
   .hp { position: absolute; left: -9999px; }
 
   /* ---------- Footer ---------- */
@@ -475,6 +493,8 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>LinkedIn</a>
           <a href="mailto:rishitrajpara@gmail.com">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>rishitrajpara@gmail.com</a>
+          <a href="https://wa.me/918320314737?text=Hi%20Rishit%2C%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20talk%20about%20a%20role." target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg>WhatsApp</a>
         </div>
       </div>
 
@@ -735,7 +755,7 @@
     <div class="wrap">
       <div class="section-head">
         <h2 id="contact-title">Let's work together</h2>
-        <p>I'm available for remote MEAN stack roles anywhere in the world. Send a message and I'll reply by email.</p>
+        <p>I'm available for remote MEAN stack roles anywhere in the world. Send a message here and I'll reply by email, or chat with me on WhatsApp.</p>
       </div>
       <div class="contact-grid">
         <div class="card info">
@@ -743,29 +763,46 @@
           <ul>
             <li><span>Email</span><a href="mailto:rishitrajpara@gmail.com">rishitrajpara@gmail.com</a></li>
             <li><span>Phone</span><a href="tel:+918320314737">+91 83203 14737</a></li>
+            <li><span>WhatsApp</span><a href="https://wa.me/918320314737?text=Hi%20Rishit%2C%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20talk%20about%20a%20role." target="_blank" rel="noopener">Chat with me on WhatsApp</a></li>
             <li><span>Location</span>Rajkot, Gujarat, India (IST)</li>
             <li><span>Availability</span>Remote, worldwide</li>
             <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/rishit-rajpara" target="_blank" rel="noopener">linkedin.com/in/rishit-rajpara</a></li>
             <li><span>GitHub</span><a href="https://github.com/Rishit-soni" target="_blank" rel="noopener">github.com/Rishit-soni</a></li>
           </ul>
-          <a class="btn ghost" href="Rishit_Rajpara_Resume.pdf" download>Download resume</a>
+          <div class="info-actions">
+            <a class="btn wa" href="https://wa.me/918320314737?text=Hi%20Rishit%2C%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20talk%20about%20a%20role." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg>Chat on WhatsApp</a>
+            <a class="btn ghost" href="Rishit_Rajpara_Resume.pdf" download>Download resume</a>
+          </div>
         </div>
 
         <form id="contact-form" class="card" action="https://formsubmit.co/rishitrajpara@gmail.com" method="POST" novalidate>
           <input type="hidden" name="_subject" value="New message from your portfolio">
           <input type="hidden" name="_template" value="table">
+          <input type="hidden" name="_next" value="https://rishit-soni.github.io/Final_Portfolio/?sent=1#contact">
           <label class="hp" aria-hidden="true">Leave this empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label>
           <div class="two">
-            <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" type="text" autocomplete="name" required></div>
-            <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
+            <div class="field">
+              <label for="f-name">Name</label>
+              <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="err-name">
+              <p class="field-error" id="err-name" hidden>Add your name.</p>
+            </div>
+            <div class="field">
+              <label for="f-email">Email</label>
+              <input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="err-email">
+              <p class="field-error" id="err-email" hidden>Enter an email address I can reply to.</p>
+            </div>
           </div>
           <div class="field"><label for="f-company">Company <small>(optional)</small></label><input id="f-company" name="company" type="text" autocomplete="organization"></div>
-          <div class="field"><label for="f-message">Message</label><textarea id="f-message" name="message" maxlength="2000" required aria-describedby="count"></textarea></div>
+          <div class="field">
+            <label for="f-message">Message</label>
+            <textarea id="f-message" name="message" maxlength="2000" required aria-describedby="err-message count"></textarea>
+            <p class="field-error" id="err-message" hidden>Write a message.</p>
+          </div>
+          <p class="status" role="status" aria-live="polite" tabindex="-1"></p>
           <div class="form-foot">
-            <span class="count" id="count" aria-live="polite"><span id="count-n">0</span> / 2000</span>
+            <span class="count" id="count"><span id="count-n">0</span> / 2000</span>
             <button class="btn primary" type="submit">Send message</button>
           </div>
-          <p class="status" role="status" aria-live="polite"></p>
         </form>
       </div>
     </div>
@@ -798,6 +835,7 @@
         <ul>
           <li><a href="https://github.com/Rishit-soni" target="_blank" rel="noopener">GitHub</a></li>
           <li><a href="https://www.linkedin.com/in/rishit-rajpara" target="_blank" rel="noopener">LinkedIn</a></li>
+          <li><a href="https://wa.me/918320314737?text=Hi%20Rishit%2C%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20talk%20about%20a%20role." target="_blank" rel="noopener">WhatsApp</a></li>
           <li><a href="Rishit_Rajpara_Resume.pdf" download>Resume (PDF)</a></li>
         </ul>
       </div>
@@ -904,28 +942,68 @@
   });
 
   /* ---------- Contact form ----------
-     Messages are delivered by FormSubmit (formsubmit.co).
-     After you activate the form, FormSubmit emails you a random alias:
-     replace the email address in FORM_ENDPOINT (and in the form's action) with it. */
+     Messages are delivered by FormSubmit (formsubmit.co) to rishitrajpara@gmail.com.
+     The first message ever sent makes FormSubmit email you an "Activate Form" link: click it once.
+     After that, FormSubmit may email you a random alias: you can put it in place of the email
+     address in FORM_ENDPOINT and in the form's action. */
   var FORM_ENDPOINT = "https://formsubmit.co/ajax/rishitrajpara@gmail.com";
   var form = document.getElementById("contact-form");
   var statusEl = form.querySelector(".status");
   var button = form.querySelector('button[type="submit"]');
   var countN = document.getElementById("count-n");
   form.message.addEventListener("input", function () { countN.textContent = form.message.value.length; });
-  function setStatus(text, kind) { statusEl.textContent = text; statusEl.className = "status" + (kind ? " " + kind : ""); }
-  function mark(field, bad) { field.setAttribute("aria-invalid", bad ? "true" : "false"); }
+
+  function setStatus(text, kind, focus) {
+    statusEl.textContent = text;
+    statusEl.className = "status" + (kind ? " " + kind : "");
+    if (text && focus) {
+      statusEl.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+      statusEl.focus({ preventScroll: true });
+    }
+  }
+  function fieldState(input, errId, bad) {
+    input.setAttribute("aria-invalid", bad ? "true" : "false");
+    document.getElementById(errId).hidden = !bad;
+    return bad;
+  }
+  // Clear a field's error as soon as the visitor fixes it
+  [["name", "err-name"], ["email", "err-email"], ["message", "err-message"]].forEach(function (pair) {
+    form[pair[0]].addEventListener("input", function () {
+      if (form[pair[0]].getAttribute("aria-invalid") === "true" && form[pair[0]].value.trim()) fieldState(form[pair[0]], pair[1], false);
+    });
+  });
+
+  // Coming back from the plain (non-script) way of sending
+  if (/[?&]sent=1\b/.test(location.search)) {
+    setStatus("Message sent. Thanks, I'll reply by email soon.", "ok", false);
+    history.replaceState(null, "", location.pathname + "#contact");
+  }
+
+  function sendThePlainWay() {
+    // FormSubmit's own page takes over, then brings the visitor back here
+    setStatus("Sending another way. You may see a quick check from FormSubmit first.", "info", true);
+    HTMLFormElement.prototype.submit.call(form);
+  }
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     if (form._honey.value) return;
     var name = form.name.value.trim(), email = form.email.value.trim(), message = form.message.value.trim(), company = form.company.value.trim();
-    mark(form.name, !name); mark(form.email, !email || !form.email.checkValidity()); mark(form.message, !message);
-    if (!name) { setStatus("Add your name, then send again.", "err"); form.name.focus(); return; }
-    if (!email || !form.email.checkValidity()) { setStatus("Enter an email address I can reply to.", "err"); form.email.focus(); return; }
-    if (!message) { setStatus("Write a message, then send again.", "err"); form.message.focus(); return; }
+    var badName = fieldState(form.name, "err-name", !name);
+    var badEmail = fieldState(form.email, "err-email", !email || !form.email.checkValidity());
+    var badMessage = fieldState(form.message, "err-message", !message);
+    if (badName || badEmail || badMessage) {
+      setStatus("Please fix the highlighted fields, then send again.", "err", false);
+      (badName ? form.name : badEmail ? form.email : form.message).focus();
+      return;
+    }
 
-    button.disabled = true; button.textContent = "Sending…"; setStatus("");
+    button.disabled = true; button.textContent = "Sending…";
+    setStatus("Sending your message…", "info", false);
+
+    var controller = "AbortController" in window ? new AbortController() : null;
+    var timer = setTimeout(function () { if (controller) controller.abort(); }, 20000);
+
     fetch(FORM_ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
@@ -933,17 +1011,28 @@
         name: name, email: email, company: company || "-", message: message,
         _replyto: email, _subject: "Portfolio message from " + name + (company ? " (" + company + ")" : ""),
         _template: "table", _captcha: "false"
-      })
+      }),
+      signal: controller ? controller.signal : undefined
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
         if (res.ok && String(data.success) === "true") {
           form.reset(); countN.textContent = "0";
-          setStatus("Message sent. I'll reply to " + email + ".", "ok");
-        } else { throw new Error(data.message || "Request failed"); }
+          setStatus("Message sent. I'll reply to " + email + " soon.", "ok", true);
+        } else if (/activat/i.test(data.message || "")) {
+          // Only happens before the owner clicks "Activate Form" in FormSubmit's email
+          setStatus("This form isn't switched on yet, so your message wasn't delivered. Please email rishitrajpara@gmail.com or message me on WhatsApp.", "err", true);
+          if (window.console) console.warn("FormSubmit: " + data.message);
+        } else {
+          setStatus("Your message didn't send" + (data.message ? " (" + data.message + ")" : "") + ". Try again, email rishitrajpara@gmail.com, or message me on WhatsApp.", "err", true);
+        }
       });
     }).catch(function () {
-      setStatus("Your message didn't send. Check your connection and try again, or email rishitrajpara@gmail.com directly.", "err");
-    }).then(function () { button.disabled = false; button.textContent = "Send message"; });
+      // Network error, blocked request or timeout: fall back to a normal form post
+      sendThePlainWay();
+    }).then(function () {
+      clearTimeout(timer);
+      button.disabled = false; button.textContent = "Send message";
+    });
   });
 })();
 </script>
