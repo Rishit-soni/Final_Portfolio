@@ -384,6 +384,7 @@
   .status.err::before { content: "!"; background: var(--bad); color: var(--surface); }
   .status.info { background: var(--accent-soft); color: var(--accent); }
   .status:focus { outline: none; }
+  .status a { color: inherit; font-weight: 700; }
   .btn[disabled] { opacity: .7; cursor: progress; transform: none; }
   .hp { position: absolute; left: -9999px; }
 
@@ -775,9 +776,10 @@
           </div>
         </div>
 
-        <form id="contact-form" class="card" action="https://formsubmit.co/rishitrajpara@gmail.com" method="POST" novalidate>
+        <form id="contact-form" class="card" action="https://formsubmit.co/4cc9d4b92a4d3c3a1a47a78d98603400" method="POST" novalidate>
           <input type="hidden" name="_subject" value="New message from your portfolio">
           <input type="hidden" name="_template" value="table">
+          <input type="hidden" name="_captcha" value="false">
           <input type="hidden" name="_next" value="https://rishit-soni.github.io/Final_Portfolio/?sent=1#contact">
           <label class="hp" aria-hidden="true">Leave this empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label>
           <div class="two">
@@ -941,22 +943,38 @@
     if (img.complete && img.naturalWidth === 0) fail();
   });
 
-  /* ---------- Contact form ----------
+  /* Contact form
      Messages are delivered by FormSubmit (formsubmit.co) to rishitrajpara@gmail.com.
-     The first message ever sent makes FormSubmit email you an "Activate Form" link: click it once.
-     After that, FormSubmit may email you a random alias: you can put it in place of the email
-     address in FORM_ENDPOINT and in the form's action. */
-  var FORM_ENDPOINT = "https://formsubmit.co/ajax/rishitrajpara@gmail.com";
+     The code in the address is FormSubmit's private alias for that email, so the address
+     itself never appears in the page source. */
+  var FORM_ENDPOINT = "https://formsubmit.co/ajax/4cc9d4b92a4d3c3a1a47a78d98603400";
+  var WHATSAPP_URL = "https://wa.me/918320314737?text=Hi%20Rishit%2C%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20talk%20about%20a%20role.";
   var form = document.getElementById("contact-form");
   var statusEl = form.querySelector(".status");
   var button = form.querySelector('button[type="submit"]');
   var countN = document.getElementById("count-n");
   form.message.addEventListener("input", function () { countN.textContent = form.message.value.length; });
 
-  function setStatus(text, kind, focus) {
-    statusEl.textContent = text;
+  // Shows the result banner above the Send button. withLinks adds email and WhatsApp links.
+  function setStatus(text, kind, focus, withLinks) {
+    statusEl.textContent = "";
     statusEl.className = "status" + (kind ? " " + kind : "");
-    if (text && focus) {
+    if (!text) return;
+    var span = document.createElement("span");
+    span.appendChild(document.createTextNode(text));
+    if (withLinks) {
+      var mail = document.createElement("a");
+      mail.href = "mailto:rishitrajpara@gmail.com"; mail.textContent = "rishitrajpara@gmail.com";
+      var wa = document.createElement("a");
+      wa.href = WHATSAPP_URL; wa.target = "_blank"; wa.rel = "noopener"; wa.textContent = "message me on WhatsApp";
+      span.appendChild(document.createTextNode(" Please email "));
+      span.appendChild(mail);
+      span.appendChild(document.createTextNode(" or "));
+      span.appendChild(wa);
+      span.appendChild(document.createTextNode("."));
+    }
+    statusEl.appendChild(span);
+    if (focus) {
       statusEl.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
       statusEl.focus({ preventScroll: true });
     }
@@ -973,16 +991,10 @@
     });
   });
 
-  // Coming back from the plain (non-script) way of sending
+  // Coming back from the plain (no-script) way of sending
   if (/[?&]sent=1\b/.test(location.search)) {
     setStatus("Message sent. Thanks, I'll reply by email soon.", "ok", false);
     history.replaceState(null, "", location.pathname + "#contact");
-  }
-
-  function sendThePlainWay() {
-    // FormSubmit's own page takes over, then brings the visitor back here
-    setStatus("Sending another way. You may see a quick check from FormSubmit first.", "info", true);
-    HTMLFormElement.prototype.submit.call(form);
   }
 
   form.addEventListener("submit", function (event) {
@@ -1002,7 +1014,7 @@
     setStatus("Sending your message…", "info", false);
 
     var controller = "AbortController" in window ? new AbortController() : null;
-    var timer = setTimeout(function () { if (controller) controller.abort(); }, 20000);
+    var timer = setTimeout(function () { if (controller) controller.abort(); }, 30000);
 
     fetch(FORM_ENDPOINT, {
       method: "POST",
@@ -1018,17 +1030,14 @@
         if (res.ok && String(data.success) === "true") {
           form.reset(); countN.textContent = "0";
           setStatus("Message sent. I'll reply to " + email + " soon.", "ok", true);
-        } else if (/activat/i.test(data.message || "")) {
-          // Only happens before the owner clicks "Activate Form" in FormSubmit's email
-          setStatus("This form isn't switched on yet, so your message wasn't delivered. Please email rishitrajpara@gmail.com or message me on WhatsApp.", "err", true);
-          if (window.console) console.warn("FormSubmit: " + data.message);
         } else {
-          setStatus("Your message didn't send" + (data.message ? " (" + data.message + ")" : "") + ". Try again, email rishitrajpara@gmail.com, or message me on WhatsApp.", "err", true);
+          if (window.console) console.warn("FormSubmit: " + (data.message || res.status));
+          setStatus(/activat/i.test(data.message || "") ? "This form isn't switched on yet, so your message wasn't sent." : "Your message didn't send.", "err", true, true);
         }
       });
     }).catch(function () {
-      // Network error, blocked request or timeout: fall back to a normal form post
-      sendThePlainWay();
+      // Network error, blocked request or no reply within 30 seconds
+      setStatus("The mail service is taking too long, so I can't confirm your message arrived.", "err", true, true);
     }).then(function () {
       clearTimeout(timer);
       button.disabled = false; button.textContent = "Send message";
