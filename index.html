@@ -967,7 +967,7 @@
       mail.href = "mailto:rishitrajpara@gmail.com"; mail.textContent = "rishitrajpara@gmail.com";
       var wa = document.createElement("a");
       wa.href = WHATSAPP_URL; wa.target = "_blank"; wa.rel = "noopener"; wa.textContent = "message me on WhatsApp";
-      span.appendChild(document.createTextNode(" Please email "));
+      span.appendChild(document.createTextNode(typeof withLinks === "string" ? withLinks : " Please email "));
       span.appendChild(mail);
       span.appendChild(document.createTextNode(" or "));
       span.appendChild(wa);
@@ -1013,8 +1013,25 @@
     button.disabled = true; button.textContent = "Sending…";
     setStatus("Sending your message…", "info", false);
 
+    // FormSubmit usually delivers the email within seconds but can take a minute or more to
+    // confirm. So after 10 seconds without an answer the visitor is told the message is on its
+    // way; a late error still brings their text back and says so.
+    var saved = { name: form.name.value, email: form.email.value, company: form.company.value, message: form.message.value };
+    var settled = false, slow = false, timedOut = false;
     var controller = "AbortController" in window ? new AbortController() : null;
-    var timer = setTimeout(function () { if (controller) controller.abort(); }, 30000);
+    function finishButton() { button.disabled = false; button.textContent = "Send message"; }
+    function restore() {
+      form.name.value = saved.name; form.email.value = saved.email; form.company.value = saved.company; form.message.value = saved.message;
+      countN.textContent = saved.message.length;
+    }
+    var slowTimer = setTimeout(function () {
+      if (settled) return;
+      slow = true;
+      form.reset(); countN.textContent = "0"; finishButton();
+      setStatus("Your message is on its way. The mail service is slow to confirm, so there's no need to send it again.", "ok", true,
+        " If you don't hear back within a day, email ");
+    }, 10000);
+    var stopTimer = setTimeout(function () { timedOut = true; if (controller) controller.abort(); }, 90000);
 
     fetch(FORM_ENDPOINT, {
       method: "POST",
@@ -1029,18 +1046,23 @@
       return res.json().catch(function () { return {}; }).then(function (data) {
         if (res.ok && String(data.success) === "true") {
           form.reset(); countN.textContent = "0";
-          setStatus("Message sent. I'll reply to " + email + " soon.", "ok", true);
+          setStatus("Message sent. I'll reply to " + email + " soon.", "ok", !slow);
         } else {
           if (window.console) console.warn("FormSubmit: " + (data.message || res.status));
+          if (slow) restore();
           setStatus(/activat/i.test(data.message || "") ? "This form isn't switched on yet, so your message wasn't sent." : "Your message didn't send.", "err", true, true);
         }
       });
     }).catch(function () {
-      // Network error, blocked request or no reply within 30 seconds
-      setStatus("The mail service is taking too long, so I can't confirm your message arrived.", "err", true, true);
+      // Gave up waiting after 90 seconds: leave the "on its way" message in place
+      if (timedOut && slow) return;
+      // Network error or blocked request
+      if (slow) restore();
+      setStatus("Your message didn't send because the mail service couldn't be reached.", "err", true, true);
     }).then(function () {
-      clearTimeout(timer);
-      button.disabled = false; button.textContent = "Send message";
+      settled = true;
+      clearTimeout(slowTimer); clearTimeout(stopTimer);
+      finishButton();
     });
   });
 })();
